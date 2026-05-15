@@ -1,50 +1,94 @@
-# Welcome to your Expo app 👋
+# Gestor Académico de Publicaciones
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicación móvil/web construida con Expo, React Native y TypeScript. Consume un backend local en Node.js, que sincroniza usuarios y publicaciones desde JSONPlaceholder y guarda la información en MySQL local, visible desde MySQL Workbench.
 
-## Get started
+## Instalación
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Backend:
 
 ```bash
-npm run reset-project
+cd Backend
+npm install
+npm start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Frontend:
 
-## Learn more
+```bash
+cd Frontend
+npm install
+npx expo start --port 8081
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Base de datos MySQL
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+El backend crea automáticamente la base de datos al iniciar:
 
-## Join the community
+```sql
+gestor_academico_publicaciones
+```
 
-Join our community of developers creating universal apps.
+También puedes ejecutar manualmente el archivo:
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```text
+Backend/schema.sql
+```
+
+Credenciales usadas en `Backend/server.js`:
+
+```text
+host: 127.0.0.1
+port: 3306
+user: root
+password: vacío
+```
+
+## Arquitectura
+
+- `Backend/server.js`: API local, creación de base de datos, migraciones, sincronización con JSONPlaceholder y CRUD de publicaciones.
+- `Backend/schema.sql`: script SQL para crear la base y tablas desde MySQL Workbench.
+- `Frontend/src/repositories`: consume el backend local; las pantallas no ejecutan SQL.
+- `Frontend/src/services`: servicios de backend y sincronización.
+- `Frontend/src/hooks`: estado reutilizable para usuarios, publicaciones y sincronización.
+- `Frontend/src/screens`: pantallas principales de la app.
+- `Frontend/src/components`: componentes reutilizables.
+
+## Pantallas
+
+- `Inicio`: muestra totales, última sincronización y botón para sincronizar API.
+- `Usuarios`: lista usuarios con búsqueda.
+- `Detalle del usuario`: muestra datos completos y publicaciones asociadas.
+- `Publicaciones`: lista publicaciones y filtra por estado.
+- `Formulario de publicación`: crea, edita y elimina publicaciones.
+- `Detalle de publicación`: muestra contenido completo, autor y fechas.
+
+## Esquema
+
+Tabla `usuarios_api`:
+
+- `id`: identificador local autoincremental.
+- `id_api`: identificador de JSONPlaceholder, único.
+- `nombre`, `usuario`, `correo`, `telefono`, `ciudad`, `empresa`.
+- `fecha_sincronizacion`.
+
+Tabla `publicaciones_api`:
+
+- `id`: identificador local autoincremental.
+- `id_api`: identificador de JSONPlaceholder o `0` para publicaciones locales.
+- `usuario_id_api`: referencia a `usuarios_api.id_api`.
+- `titulo`, `contenido`, `estado`.
+- `fecha_creacion_local`, `fecha_actualizacion_local`.
+
+## Endpoints principales
+
+- `GET /stats`
+- `POST /sync`
+- `GET /usuarios`
+- `GET /usuarios?search=texto`
+- `GET /usuarios/:id_api`
+- `GET /publicaciones`
+- `GET /publicaciones?usuario_id_api=1`
+- `GET /publicaciones?estado=publicado`
+- `POST /publicaciones`
+- `PUT /publicaciones/:id`
+- `DELETE /publicaciones/:id`
